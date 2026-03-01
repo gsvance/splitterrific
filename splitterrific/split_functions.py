@@ -1,39 +1,48 @@
 """The original split functions that started this repo"""
 
-from collections.abc import Callable, Container, Iterable, Reversible
+from collections.abc import Callable, Container, Iterable, Iterator, Reversible
 
 
 def split[T](
     iterable: Iterable[T],
     /,
-    separator: T | Container[T] | Callable[[T], bool] | None = None,
     *,
+    on_element: T | None = None,
     max_splits: int | None = None,
     keep_empty: bool | None = None,
-):
+) -> list[list[T]]:
     """"""
-    if isinstance(iterable, (str, bytes)):
-        pass  # Defer to built-in methods as appropriate
+    #if isinstance(iterable, (str, bytes)):
+    #    pass  # Defer to built-in methods as appropriate
 
-    predicate = separator
+    predicate = lambda e: e == on_element
 
     result: list[list[T]] = []
     current: list[T] = []
 
-    it = iter(iterable)
+    iterator: Iterator[T] = iter(iterable)
 
-    for x in iterable:
+    while True:
+
+        try:
+            x = next(iterator)
+        except StopIteration:
+            break
+
         if predicate(x):
             result.append(current)
             if len(result) == max_splits:
-                result.append(list(iterable))
+                result.append(list(iterator))
                 break
             current = []
         else:
             current.append(x)
 
+    result.append(current)
+
     if not keep_empty:
-        return [seq for seq in result if len(seq) > 0]
+        result = [r for r in result if len(r) > 0]
+
     return result
 
 
